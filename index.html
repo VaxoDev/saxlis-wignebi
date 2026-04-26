@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:      #1a1208;
+    --paper:    #f5efe3;
+    --cream:    #ede4d0;
+    --gold:     #b5833a;
+    --gold-lt:  #d4a355;
+    --rust:     #8b3a1e;
+    --shadow:   rgba(26,18,8,0.18);
+    --card-bg:  #fdf8f0;
+    --muted:    #6b5c45;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(181,131,58,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(139,58,30,0.06) 0%, transparent 50%);
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 4rem 2rem 2.5rem;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    display: block;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 1.5rem auto 0;
+  }
+  .subtitle {
+    font-size: 0.85rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 300;
+    margin-bottom: 0.6rem;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 6vw, 4.2rem);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  h1 span { color: var(--gold); font-style: italic; }
+
+  /* ── SETUP BANNER ── */
+  #setup-banner {
+    background: linear-gradient(135deg, #2c1a0e 0%, #3d2510 100%);
+    color: #f5e8cc;
+    padding: 1.4rem 2rem;
+    margin: 0 2rem 2rem;
+    border-radius: 4px;
+    border-left: 4px solid var(--gold);
+    display: none;
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+  #setup-banner.visible { display: block; }
+  #setup-banner strong { color: var(--gold-lt); }
+  #setup-banner code {
+    background: rgba(255,255,255,0.1);
+    padding: 0.15em 0.45em;
+    border-radius: 3px;
+    font-size: 0.9em;
+    font-family: 'Courier New', monospace;
+  }
+  #setup-banner ol { padding-left: 1.4rem; margin-top: 0.5rem; }
+  #setup-banner li { margin: 0.25rem 0; }
+
+  /* ── SEARCH AREA ── */
+  .search-wrap {
+    max-width: 680px;
+    margin: 0 auto 1rem;
+    padding: 0 2rem;
+    position: relative;
+  }
+  .search-icon {
+    position: absolute;
+    left: 2.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 1.2rem;
+    pointer-events: none;
+    opacity: 0.8;
+  }
+  #search {
+    width: 100%;
+    padding: 1.05rem 1.2rem 1.05rem 3.2rem;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.25rem;
+    font-weight: 300;
+    color: var(--ink);
+    background: var(--card-bg);
+    border: 1.5px solid var(--cream);
+    border-radius: 4px;
+    outline: none;
+    box-shadow: 0 2px 12px var(--shadow), inset 0 1px 3px rgba(0,0,0,0.04);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #search::placeholder { color: var(--muted); opacity: 0.7; }
+  #search:focus {
+    border-color: var(--gold);
+    box-shadow: 0 2px 20px var(--shadow), 0 0 0 3px rgba(181,131,58,0.12);
+  }
+
+  .sheet-id-wrap {
+    max-width: 680px;
+    margin: 0 auto 2.5rem;
+    padding: 0 2rem;
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  #sheet-id {
+    flex: 1;
+    padding: 0.55rem 0.9rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1.5px solid rgba(181,131,58,0.3);
+    border-radius: 4px;
+    outline: none;
+  }
+  #sheet-id:focus { border-color: var(--gold); }
+  #load-btn {
+    padding: 0.55rem 1.2rem;
+    background: var(--gold);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  #load-btn:hover { background: var(--gold-lt); }
+
+  /* ── STATS BAR ── */
+  .stats {
+    max-width: 900px;
+    margin: 0 auto 1.5rem;
+    padding: 0 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ── GRID ── */
+  .grid {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem 5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.2rem;
+  }
+
+  /* ── BOOK CARD ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--cream);
+    border-radius: 4px;
+    padding: 1.5rem 1.5rem 1.3rem;
+    box-shadow: 0 2px 8px var(--shadow);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.3s ease both;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px var(--shadow);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--gold);
+  }
+
+  .card-spine {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+  .card-author {
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+  }
+  .card-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--cream);
+    color: var(--rust);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.3em 0.7em;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+  .card-box svg { flex-shrink: 0; }
+
+  mark {
+    background: rgba(181,131,58,0.25);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  /* ── EMPTY / LOADING STATES ── */
+  .state-msg {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 5rem 1rem;
+    color: var(--muted);
+  }
+  .state-msg .icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+  .state-msg h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+  .state-msg p { font-size: 1.05rem; }
+
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--cream);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="subtitle">Personal Collection</p>
+  <h1>My <span>Library</span></h1>
+</header>
+
+<div id="setup-banner">
+  <strong>📋 One-time setup — follow these steps:</strong>
+  <ol>
+    <li>Open your Google Sheet → click <strong>Share</strong> → set to <strong>"Anyone with the link can view"</strong></li>
+    <li>Copy the Sheet ID from the URL:<br>
+      <code>docs.google.com/spreadsheets/d/<strong>THIS_PART</strong>/edit</code></li>
+    <li>Paste the ID in the field below and click <strong>Load</strong></li>
+    <li>Make sure your columns are: <code>Author</code> | <code>Title</code> | <code>Box</code> (row 1 = headers)</li>
+  </ol>
+</div>
+
+<div class="search-wrap">
+  <span class="search-icon">⌕</span>
+  <input id="search" type="search" placeholder="Search by title, author or box…" autocomplete="off" spellcheck="false">
+</div>
+
+<div class="sheet-id-wrap">
+  <input id="sheet-id" type="text" placeholder="Paste your Google Sheet ID here…">
+  <button id="load-btn">Load Books</button>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<div class="grid" id="grid">
+  <div class="state-msg">
+    <div class="icon">📚</div>
+    <h3>Your library awaits</h3>
+    <p>Paste your Google Sheet ID above and click Load.</p>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let allBooks = [];
+
+// ─── STORAGE helpers ─────────────────────────────────────────────────────────
+const DEFAULT_SHEET_ID = '1euLCXgW4hE7_-yZJt0NvYErpRcLJ5ExKUcGnheSe2Kw';
+const STORAGE_KEY = 'library_sheet_id';
+
+function savedId() {
+  try { return localStorage.getItem(STORAGE_KEY) || DEFAULT_SHEET_ID; } catch { return DEFAULT_SHEET_ID; }
+}
+function saveId(id) {
+  try { localStorage.setItem(STORAGE_KEY, id); } catch {}
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const sid = savedId();
+  document.getElementById('sheet-id').value = sid;
+  loadSheet(sid);
+});
+
+// ─── LOAD SHEET ──────────────────────────────────────────────────────────────
+document.getElementById('load-btn').addEventListener('click', () => {
+  const sid = document.getElementById('sheet-id').value.trim();
+  if (!sid) { alert('Please paste a Sheet ID first.'); return; }
+  saveId(sid);
+  loadSheet(sid);
+});
+document.getElementById('sheet-id').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('load-btn').click();
+});
+
+async function loadSheet(sheetId) {
+  showLoading();
+  document.getElementById('setup-banner').classList.remove('visible');
+  const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
+  try {
+    const res = await fetch(url);
+    const text = await res.text();
+    // GViz wraps JSON in a callback — strip it
+    const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    allBooks = parseGviz(json);
+    renderBooks(allBooks, '');
+  } catch(e) {
+    showError('Could not load the sheet. Make sure it is shared publicly (Anyone with the link → Viewer).');
+    console.error(e);
+  }
+}
+
+function parseGviz(json) {
+  const rows = json.table.rows;
+  const cols = json.table.cols;
+  // Try to detect column indices by label
+  const labels = cols.map(c => (c.label || '').toLowerCase().trim());
+  const find = (...names) => {
+    for (const n of names) {
+      const i = labels.findIndex(l => l.includes(n));
+      if (i !== -1) return i;
+    }
+    return -1;
+  };
+  let aIdx = find('author', 'ავტორი');
+  let tIdx = find('title', 'სათაური', 'name', 'book');
+  let bIdx = find('box', 'ყუთი', 'shelf', 'location');
+
+  // Fallback: assume columns A=author, B=title, C=box
+  if (aIdx === -1) aIdx = 0;
+  if (tIdx === -1) tIdx = 1;
+  if (bIdx === -1) bIdx = 2;
+
+  return rows
+    .map(row => ({
+      author: cell(row, aIdx),
+      title:  cell(row, tIdx),
+      box:    cell(row, bIdx),
+    }))
+    .filter(b => b.author || b.title);
+}
+
+function cell(row, idx) {
+  const c = row.c && row.c[idx];
+  return (c && c.v !== null && c.v !== undefined) ? String(c.v).trim() : '';
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+document.getElementById('search').addEventListener('input', () => {
+  const q = document.getElementById('search').value;
+  renderBooks(allBooks, q);
+});
+
+function searchScore(book, q) {
+  if (!q) return 1;
+  const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const fields = [book.title, book.author, book.box].map(f => f.toLowerCase());
+
+  let score = 0;
+  for (const tok of tokens) {
+    let matched = false;
+    for (let fi = 0; fi < fields.length; fi++) {
+      const weight = fi === 0 ? 3 : fi === 1 ? 2 : 1; // title > author > box
+      const f = fields[fi];
+      if (f === tok) { score += weight * 10; matched = true; }
+      else if (f.startsWith(tok)) { score += weight * 5; matched = true; }
+      else if (f.includes(tok)) { score += weight * 2; matched = true; }
+      else {
+        // fuzzy: check if all chars of tok appear in order in f
+        let ti = 0;
+        for (let ci = 0; ci < f.length && ti < tok.length; ci++) {
+          if (f[ci] === tok[ti]) ti++;
+        }
+        if (ti === tok.length) { score += weight * 0.5; matched = true; }
+      }
+    }
+    if (!matched) return 0; // every token must match somewhere
+  }
+  return score;
+}
+
+function highlight(text, q) {
+  if (!q || !text) return escHtml(text);
+  const tokens = q.trim().split(/\s+/).filter(Boolean);
+  let result = escHtml(text);
+  for (const tok of tokens) {
+    const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    result = result.replace(new RegExp(`(${esc})`, 'gi'), '<mark>$1</mark>');
+  }
+  return result;
+}
+
+function escHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function renderBooks(books, q) {
+  const grid  = document.getElementById('grid');
+  const stats = document.getElementById('stats');
+
+  let results = books;
+  if (q.trim()) {
+    results = books
+      .map(b => ({ ...b, _score: searchScore(b, q) }))
+      .filter(b => b._score > 0)
+      .sort((a, b) => b._score - a._score);
+  }
+
+  stats.textContent = q.trim()
+    ? `${results.length} result${results.length !== 1 ? 's' : ''} for "${q}"`
+    : `${books.length} book${books.length !== 1 ? 's' : ''} in your library`;
+
+  if (results.length === 0) {
+    grid.innerHTML = `
+      <div class="state-msg">
+        <div class="icon">🔍</div>
+        <h3>No books found</h3>
+        <p>Try a different spelling or a shorter search term.</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = results.map((b, i) => `
+    <div class="card" style="animation-delay:${Math.min(i,20)*25}ms">
+      <div class="card-spine">Book</div>
+      <div class="card-title">${highlight(b.title, q)}</div>
+      <div class="card-author">${highlight(b.author, q)}</div>
+      ${b.box ? `
+      <div class="card-box">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+        </svg>
+         ${highlight(b.box, q)}
+      </div>` : ''}
+    </div>`).join('');
+}
+
+function showLoading() {
+  document.getElementById('stats').textContent = '';
+  document.getElementById('grid').innerHTML = `
+    <div class="state-msg">
+      <div class="spinner"></div>
+      <h3>Loading your library…</h3>
+    </div>`;
+}
+
+function showError(msg) {
+  document.getElementById('grid').innerHTML = `
+    <div class="state-msg">
+      <div class="icon">⚠️</div>
+      <h3>Something went wrong</h3>
+      <p>${msg}</p>
+    </div>`;
+  document.getElementById('setup-banner').classList.add('visible');
+}
+</script>
+</body>
+</html>
